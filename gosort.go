@@ -1,6 +1,7 @@
 // Kamer Akcin 241ADB155
-// Resources used: RTU Go Graded Lab handout and starter files; OpenAI ChatGPT (conversation link pending).
-// ChatGPT prompt: "40dk icinde bir odev yapmamiz lazim", followed by the full "Graded lab: Concurrent Chunk Sorting in Go" task.
+// Resources used: RTU Go Graded Lab handout and starter files, OpenAI ChatGPT (conversation link pending).
+// ChatGPT drafted the functions credited below. The prompt was "40dk icinde bir odev yapmamiz lazim"
+// followed by the full "Graded lab: Concurrent Chunk Sorting in Go" assignment.
 
 package main
 
@@ -22,9 +23,8 @@ const (
 // SortChunk (in given.go); merging is your own code.
 
 // ChunkCount returns how many chunks n numbers are split into:
-// ceil(sqrt(n)), but never fewer than 4.                              (grade 4)
+// ceil(sqrt(n)), but never fewer than 4. (grade 4, ChatGPT)
 func ChunkCount(n int) int {
-	// ChatGPT (prompt above) helped round the square root up using integer division.
 	if n <= 16 {
 		return 4
 	}
@@ -37,9 +37,8 @@ func ChunkCount(n int) int {
 }
 
 // SplitChunks splits nums into exactly k chunks, keeping the original order.
-// Chunk sizes differ by at most 1, and the larger chunks come first.  (grade 5)
+// Chunk sizes differ by at most 1, and the larger chunks come first. (grade 5, ChatGPT)
 func SplitChunks(nums []int, k int) [][]int {
-	// ChatGPT (prompt above) helped distribute the remainder to the first chunks.
 	chunks := make([][]int, k)
 	size, extra := len(nums)/k, len(nums)%k
 	start := 0
@@ -54,9 +53,8 @@ func SplitChunks(nums []int, k int) [][]int {
 	return chunks
 }
 
-// MergeTwo merges two sorted slices into one new sorted slice.        (grade 6)
+// MergeTwo merges two sorted slices using two indexes. (grade 6, ChatGPT)
 func MergeTwo(a, b []int) []int {
-	// ChatGPT (prompt above) helped implement the handout's two-index merge.
 	merged := make([]int, 0, len(a)+len(b))
 	i, j := 0, 0
 	for i < len(a) && j < len(b) {
@@ -72,9 +70,8 @@ func MergeTwo(a, b []int) []int {
 	return append(merged, b[j:]...)
 }
 
-// MergeAll merges any number of sorted chunks into one sorted slice.  (grade 7)
+// MergeAll recursively merges two halves of the sorted chunks. (grade 7, ChatGPT)
 func MergeAll(chunks [][]int) []int {
-	// ChatGPT (prompt above) helped merge the halves in a balanced order.
 	if len(chunks) == 0 {
 		return []int{}
 	}
@@ -88,9 +85,8 @@ func MergeAll(chunks [][]int) []int {
 }
 
 // SortChunks calls sortFn on every chunk, each in its own goroutine,
-// and returns only after all of them have finished.                   (grade 8)
+// and waits for them with a WaitGroup. (grade 8, ChatGPT)
 func SortChunks(chunks [][]int, sortFn func([]int)) {
-	// ChatGPT (prompt above) helped adapt the WaitGroup example from handout section 6.
 	var wg sync.WaitGroup
 	for _, chunk := range chunks {
 		wg.Add(1)
@@ -104,9 +100,8 @@ func SortChunks(chunks [][]int, sortFn func([]int)) {
 
 // ConcurrentSort returns a new sorted slice with the numbers from nums,
 // using ChunkCount, SplitChunks, SortChunks (with SortChunk) and MergeAll.
-// nums itself must not change.                                        (grade 9)
+// nums itself must not change. (grade 9, ChatGPT)
 func ConcurrentSort(nums []int) []int {
-	// ChatGPT (prompt above) helped apply the handout's advice to copy the input.
 	work := make([]int, len(nums))
 	copy(work, nums)
 	k := ChunkCount(len(work))
@@ -116,9 +111,8 @@ func ConcurrentSort(nums []int) []int {
 }
 
 // ParseNumbers reads one integer per line from text. Blank lines are
-// skipped. An invalid line returns an error that names its line number. (grade 10)
+// skipped. An invalid line returns an error that names its line number. (grade 10, ChatGPT)
 func ParseNumbers(text string) ([]int, error) {
-	// ChatGPT (prompt above) helped use section 6's parsing steps and report the original line number.
 	var numbers []int
 	for i, line := range strings.Split(text, "\n") {
 		line = strings.TrimSpace(line)
