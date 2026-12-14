@@ -1,5 +1,5 @@
 // Kamer Akcin 241ADB155
-// Resources used: RTU Go Graded Lab handout and starter files, OpenAI ChatGPT (conversation link pending).
+// Resources used: RTU Go Graded Lab handout and starter files, OpenAI ChatGPT https://chatgpt.com/share/6b1fc002-7670-83eb-8596-be8e8955d6d1
 // ChatGPT was used for implementation and testing. The prompt was "40dk icinde bir odev yapmamiz lazim"
 // followed by the full "Graded lab: Concurrent Chunk Sorting in Go" assignment.
 
