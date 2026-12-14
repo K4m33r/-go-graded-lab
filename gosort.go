@@ -1,13 +1,15 @@
-// Name Surname StudentID
-// Resources used: <every AI tool, website and book you used; details in comments where you used them>
+// Kamer Akcin 241ADB155
+// Resources used: RTU Go Graded Lab handout and starter files; OpenAI ChatGPT (conversation link pending).
+// ChatGPT prompt: "40dk icinde bir odev yapmamiz lazim", followed by the full "Graded lab: Concurrent Chunk Sorting in Go" task.
 
 package main
 
-// Fill in your details: plain ASCII, no spaces (for example "Anna", "Berzina", "221RDB123").
+import "math"
+
 const (
-	StudentName    = "Name"
-	StudentSurname = "Surname"
-	StudentID      = "StudentID"
+	StudentName    = "Kamer"
+	StudentSurname = "Akcin"
+	StudentID      = "241ADB155"
 )
 
 // Do not import "sort" or "slices" in this file. Sorting of chunks is done by
@@ -16,27 +18,67 @@ const (
 // ChunkCount returns how many chunks n numbers are split into:
 // ceil(sqrt(n)), but never fewer than 4.                              (grade 4)
 func ChunkCount(n int) int {
-	// TODO
-	return 0
+	// ChatGPT (prompt above) helped round the square root up using integer division.
+	if n <= 16 {
+		return 4
+	}
+	root := int(math.Sqrt(float64(n)))
+	// This tests root*root < n without overflowing a large int.
+	if root <= (n-1)/root {
+		root++
+	}
+	return root
 }
 
 // SplitChunks splits nums into exactly k chunks, keeping the original order.
 // Chunk sizes differ by at most 1, and the larger chunks come first.  (grade 5)
 func SplitChunks(nums []int, k int) [][]int {
-	// TODO
-	return nil
+	// ChatGPT (prompt above) helped distribute the remainder to the first chunks.
+	chunks := make([][]int, k)
+	size, extra := len(nums)/k, len(nums)%k
+	start := 0
+	for i := range chunks {
+		end := start + size
+		if i < extra {
+			end++
+		}
+		chunks[i] = nums[start:end:end]
+		start = end
+	}
+	return chunks
 }
 
 // MergeTwo merges two sorted slices into one new sorted slice.        (grade 6)
 func MergeTwo(a, b []int) []int {
-	// TODO
-	return nil
+	// ChatGPT (prompt above) helped implement the handout's two-index merge.
+	merged := make([]int, 0, len(a)+len(b))
+	i, j := 0, 0
+	for i < len(a) && j < len(b) {
+		if a[i] <= b[j] {
+			merged = append(merged, a[i])
+			i++
+		} else {
+			merged = append(merged, b[j])
+			j++
+		}
+	}
+	merged = append(merged, a[i:]...)
+	return append(merged, b[j:]...)
 }
 
 // MergeAll merges any number of sorted chunks into one sorted slice.  (grade 7)
 func MergeAll(chunks [][]int) []int {
-	// TODO
-	return nil
+	// ChatGPT (prompt above) helped merge the halves in a balanced order.
+	if len(chunks) == 0 {
+		return []int{}
+	}
+	if len(chunks) == 1 {
+		return append([]int{}, chunks[0]...)
+	}
+	middle := len(chunks) / 2
+	left := MergeAll(chunks[:middle])
+	right := MergeAll(chunks[middle:])
+	return MergeTwo(left, right)
 }
 
 // SortChunks calls sortFn on every chunk, each in its own goroutine,
