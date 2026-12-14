@@ -4,7 +4,13 @@
 
 package main
 
-import "math"
+import (
+	"fmt"
+	"math"
+	"strconv"
+	"strings"
+	"sync"
+)
 
 const (
 	StudentName    = "Kamer"
@@ -84,20 +90,46 @@ func MergeAll(chunks [][]int) []int {
 // SortChunks calls sortFn on every chunk, each in its own goroutine,
 // and returns only after all of them have finished.                   (grade 8)
 func SortChunks(chunks [][]int, sortFn func([]int)) {
-	// TODO
+	// ChatGPT (prompt above) helped adapt the WaitGroup example from handout section 6.
+	var wg sync.WaitGroup
+	for _, chunk := range chunks {
+		wg.Add(1)
+		go func(part []int) {
+			defer wg.Done()
+			sortFn(part)
+		}(chunk)
+	}
+	wg.Wait()
 }
 
 // ConcurrentSort returns a new sorted slice with the numbers from nums,
 // using ChunkCount, SplitChunks, SortChunks (with SortChunk) and MergeAll.
 // nums itself must not change.                                        (grade 9)
 func ConcurrentSort(nums []int) []int {
-	// TODO
-	return nil
+	// ChatGPT (prompt above) helped apply the handout's advice to copy the input.
+	work := make([]int, len(nums))
+	copy(work, nums)
+	k := ChunkCount(len(work))
+	chunks := SplitChunks(work, k)
+	SortChunks(chunks, SortChunk)
+	return MergeAll(chunks)
 }
 
 // ParseNumbers reads one integer per line from text. Blank lines are
 // skipped. An invalid line returns an error that names its line number. (grade 10)
 func ParseNumbers(text string) ([]int, error) {
-	// TODO
-	return nil, nil
+	// ChatGPT (prompt above) helped use section 6's parsing steps and report the original line number.
+	var numbers []int
+	for i, line := range strings.Split(text, "\n") {
+		line = strings.TrimSpace(line)
+		if line == "" {
+			continue
+		}
+		n, err := strconv.Atoi(line)
+		if err != nil {
+			return nil, fmt.Errorf("line %d: invalid integer %q", i+1, line)
+		}
+		numbers = append(numbers, n)
+	}
+	return numbers, nil
 }
